@@ -419,6 +419,22 @@ footer{
           </div>
           <span class="control-hint">Paid separately by you. In Plan B this same total is netted from Eric's buyout instead.</span>
         </div>
+        <div class="control">
+          <label class="control-label" for="buyoutPerYr">Eric's buyout</label>
+          <div class="input-wrap">
+            <span class="input-affix">$</span>
+            <input type="text" inputmode="decimal" id="buyoutPerYr" value="13,853">
+            <span class="input-affix suffix">/yr</span>
+          </div>
+        </div>
+        <div class="control">
+          <label class="control-label" for="buyoutYears">Buyout duration</label>
+          <div class="input-wrap">
+            <input type="text" inputmode="numeric" id="buyoutYears" value="5">
+            <span class="input-affix suffix">yrs</span>
+          </div>
+          <span class="control-hint">Eric's ~$23,088/yr interest in the joint-client revenue, at 3&times;, paid over 5 years</span>
+        </div>
       </div>
 
       <div class="section-group plan-b">
@@ -520,7 +536,7 @@ footer{
 <script>
 const DEFAULTS = {
   csTarget:'200,000', splitPct:'50',
-  yourGdcA:'175,567', clawbackPerYr:'50,000', clawbackYears:'2',
+  yourGdcA:'175,567', clawbackPerYr:'50,000', clawbackYears:'2', buyoutPerYr:'13,853', buyoutYears:'5',
   yourGdcB:'91,703', ericBasis:'60,776', ericMultiple:'3.0',
   growth:'6.0', newbiz:'50,000', years:'1',
 };
@@ -571,15 +587,16 @@ function computeSeries(planId, inp){
   let cumNet = 0;
   for(let t=1;t<=years;t++){
     const gross = split * book;
-    let cost = 0, event = 0;
+    let clawback = 0, buyout = 0, event = 0;
     if(planId === 'A'){
-      cost = (t <= inp.clawbackYears) ? inp.clawbackPerYr : 0;
+      clawback = (t <= inp.clawbackYears) ? inp.clawbackPerYr : 0;
+      buyout = (t <= inp.buyoutYears) ? inp.buyoutPerYr : 0;
     } else {
       event = (t === 1) ? ericNet : 0;
     }
-    const net = gross - cost + event;
+    const net = gross - clawback - buyout + event;
     cumNet += net;
-    rows.push({ year:t, gross, cost, event, net, cumNet });
+    rows.push({ year:t, gross, clawback, buyout, event, net, cumNet });
     book = book*(1+growth) + inp.newbiz;
   }
   return { yourGdc, cs, jointTotal: yourGdc+cs, split, totalClawback, ericGross, ericNet, rows };
@@ -588,7 +605,8 @@ function computeSeries(planId, inp){
 function cardLinesA(inp, r){
   const years = r.rows.length;
   const grossSum = r.rows.reduce((s,x)=>s+x.gross,0);
-  const clawbackSum = r.rows.reduce((s,x)=>s+x.cost,0);
+  const clawbackSum = r.rows.reduce((s,x)=>s+x.clawback,0);
+  const buyoutSum = r.rows.reduce((s,x)=>s+x.buyout,0);
   const total = r.rows.length ? r.rows[r.rows.length-1].cumNet : 0;
   const yearLabel = years===1 ? 'Year 1' : ('Years 1\u2013'+years);
   return `
@@ -597,6 +615,7 @@ function cardLinesA(inp, r){
     <div class="line-item info"><span class="k">Joint code total</span><span class="v">${fmtMoney(r.jointTotal)}</span></div>
     <div class="line-item"><span class="k">Your ${(r.split*100).toFixed(0)}% share, ${yearLabel}</span><span class="v">${fmtMoney(grossSum)}</span></div>
     <div class="line-item"><span class="k">Clawback</span><span class="v neg">${fmtMoney(-clawbackSum)}</span></div>
+    <div class="line-item"><span class="k">Eric's buyout</span><span class="v neg">${fmtMoney(-buyoutSum)}</span></div>
     <div class="line-item total"><span class="k">Net to you, ${yearLabel}</span><span class="v">${fmtMoney(total)}</span></div>
   `;
 }
@@ -665,6 +684,8 @@ const fieldFormatters = {
   yourGdcA: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
   clawbackPerYr: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
   clawbackYears: v => String(Math.max(0, Math.round(v) || 0)),
+  buyoutPerYr: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
+  buyoutYears: v => String(Math.max(0, Math.round(v) || 0)),
   yourGdcB: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
   ericBasis: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
   ericMultiple: v => Math.max(0, v).toFixed(1),
