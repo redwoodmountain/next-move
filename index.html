@@ -105,11 +105,19 @@ header{
 .verdict-line{
   font-family:'Plex Sans',sans-serif;
   font-weight:700;
-  font-size:clamp(34px,6vw,64px);
+  font-size:clamp(30px,5.2vw,56px);
   line-height:1.08;
   margin:0;
   text-wrap:balance;
-  color:var(--green);
+}
+.verdict-line .lead{ color:var(--green); }
+.verdict-line .trail{ color:var(--ink-faint); }
+.verdict-line .vs{
+  font-size:0.4em;
+  font-weight:500;
+  color:var(--ink-faint);
+  vertical-align:middle;
+  padding:0 0.15em;
 }
 .verdict-sub{
   font-size:15px;
@@ -117,75 +125,10 @@ header{
   margin:10px 0 0;
 }
 
-/* ---------- Plan board ---------- */
-.plan-board{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
-  box-shadow:var(--shadow);
-  display:flex;
-  flex-direction:column;
-  gap:16px;
-}
-.plan-toggle{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-}
-@media (max-width:760px){ .plan-toggle{ grid-template-columns:1fr; } }
-.plan-opt{
-  text-align:left;
-  padding:16px 18px;
-  border:2px solid var(--line);
-  border-radius:12px;
-  cursor:pointer;
-  user-select:none;
-  background:var(--surface-2);
-  transition:border-color .12s, background .12s;
-}
-.plan-opt:hover{ border-color:var(--teal); }
-.plan-opt.active{
-  border-color:var(--green);
-  background:var(--green-bg);
-}
-.plan-opt-name{
-  font-family:'Plex Mono',monospace;
-  font-size:12px;
-  letter-spacing:0.1em;
-  text-transform:uppercase;
-  color:var(--ink-faint);
-  margin-bottom:4px;
-}
-.plan-opt.active .plan-opt-name{ color:var(--green); }
-.plan-opt-tagline{
-  font-size:16px;
-  font-weight:600;
-  color:var(--ink);
-  line-height:1.3;
-}
-.plan-badges{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  padding-top:2px;
-}
-.badge{
-  font-family:'Plex Mono',monospace;
-  font-size:12.5px;
-  padding:6px 12px;
-  border-radius:20px;
-  background:var(--surface-2);
-  border:1px solid var(--line);
-  color:var(--ink-muted);
-  white-space:nowrap;
-}
-.badge b{ color:var(--ink); font-weight:600; }
-
 /* ---------- Layout: controls + cards ---------- */
 .grid{
   display:grid;
-  grid-template-columns:340px 1fr;
+  grid-template-columns:320px 1fr;
   gap:24px;
   align-items:start;
 }
@@ -222,9 +165,7 @@ header{
   gap:16px;
   padding:14px 12px;
   border-radius:10px;
-  transition:opacity .15s;
 }
-.section-group.dim{ opacity:0.38; }
 .section-head{
   font-family:'Plex Mono',monospace;
   font-size:11px;
@@ -232,7 +173,8 @@ header{
   text-transform:uppercase;
   color:var(--teal-ink);
 }
-.section-group.dim .section-head{ color:var(--ink-faint); }
+.section-group.plan-a .section-head{ color:var(--teal-ink); }
+.section-group.plan-b .section-head{ color:var(--green); }
 .control{ display:flex; flex-direction:column; gap:8px; }
 .control-label{
   font-size:15px;
@@ -295,20 +237,31 @@ header{
 .reset-link:hover{ color:var(--ink); }
 
 /* ---------- Comparison cards ---------- */
+.cards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+@media (max-width:640px){ .cards{ grid-template-columns:1fr; } }
 .card{
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:16px;
   padding:22px 24px;
   box-shadow:var(--shadow);
+  border-top:3px solid var(--line);
 }
+.card.plan-a{ border-top-color:var(--teal); }
+.card.plan-b{ border-top-color:var(--green); }
 .card-head{
   display:flex;
   align-items:center;
   gap:8px;
-  margin-bottom:14px;
+  margin-bottom:4px;
 }
-.dot{ width:9px; height:9px; border-radius:50%; background:var(--green); }
+.dot{ width:9px; height:9px; border-radius:50%; }
+.card.plan-a .dot{ background:var(--teal); }
+.card.plan-b .dot{ background:var(--green); }
 .card-title{
   font-family:'Plex Mono',monospace;
   font-size:13px;
@@ -316,23 +269,22 @@ header{
   text-transform:uppercase;
   color:var(--ink-muted);
 }
-.card-total{
-  font-family:'Plex Sans',sans-serif;
-  font-weight:700;
-  font-size:clamp(32px,3.6vw,44px);
+.card-tagline{
+  font-size:14px;
+  color:var(--ink-faint);
   margin:0 0 16px;
-  font-variant-numeric:tabular-nums;
-  color:var(--green);
 }
 .line-item{
   display:flex;
   justify-content:space-between;
   padding:8px 0;
   border-top:1px solid var(--line);
-  font-size:16px;
+  font-size:15.5px;
 }
 .line-item:first-of-type{ border-top:none; }
 .line-item .k{ color:var(--ink-muted); }
+.line-item.info .k{ color:var(--ink-faint); font-size:14px; }
+.line-item.info .v{ color:var(--ink-faint); font-size:14px; }
 .line-item .v{
   font-family:'Plex Mono',monospace;
   font-weight:500;
@@ -342,15 +294,9 @@ header{
 .line-item .v.pos{ color:var(--green); }
 .line-item.total{ border-top:1px solid var(--ink-faint); margin-top:4px; padding-top:12px; }
 .line-item.total .k{ color:var(--ink); font-weight:600; }
-.line-item.total .v{ font-weight:700; font-size:18px; }
-
-.chart-title{
-  font-family:'Plex Mono',monospace;
-  font-size:13px;
-  letter-spacing:0.1em;
-  text-transform:uppercase;
-  color:var(--ink-muted);
-}
+.line-item.total .v{ font-weight:700; font-size:20px; }
+.card.plan-a .line-item.total .v{ color:var(--teal-ink); }
+.card.plan-b .line-item.total .v{ color:var(--green); }
 
 /* ---------- Table ---------- */
 .table-card{
@@ -360,13 +306,21 @@ header{
   padding:22px 24px;
   box-shadow:var(--shadow);
 }
+.table-card-title{
+  font-family:'Plex Mono',monospace;
+  font-size:13px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--ink-muted);
+  margin-bottom:14px;
+}
 .table-scroll{ overflow-x:auto; }
 table{
   width:100%;
   border-collapse:collapse;
   font-family:'Plex Mono',monospace;
   font-size:12.5px;
-  min-width:600px;
+  min-width:520px;
 }
 thead th{
   text-align:right;
@@ -390,41 +344,8 @@ tbody td{
 tbody td:first-child{ text-align:left; font-family:'Plex Sans',sans-serif; font-weight:500; color:var(--ink); }
 tbody tr:last-child td{ border-bottom:none; }
 tbody tr:hover td{ background:var(--surface-2); }
-td.cum{ color:var(--green); font-weight:600; }
-
-/* ---------- Compare strip ---------- */
-.compare-strip{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:18px 22px;
-  box-shadow:var(--shadow);
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-}
-@media (max-width:760px){ .compare-strip{ grid-template-columns:1fr; } }
-.compare-item{
-  text-align:center;
-  padding:12px;
-  border-radius:10px;
-  cursor:pointer;
-  border:1px solid transparent;
-}
-.compare-item.active{ background:var(--green-bg); border-color:var(--green); }
-.compare-item-label{
-  font-family:'Plex Mono',monospace;
-  font-size:11px;
-  letter-spacing:0.08em;
-  text-transform:uppercase;
-  color:var(--ink-faint);
-}
-.compare-item-val{
-  font-family:'Plex Sans',sans-serif;
-  font-weight:700;
-  font-size:22px;
-  margin-top:4px;
-}
+td.a{ color:var(--teal-ink); }
+td.b{ color:var(--green); font-weight:600; }
 
 footer{
   text-align:center;
@@ -442,14 +363,9 @@ footer{
   </header>
 
   <div class="verdict reveal">
-    <p class="verdict-eyebrow" id="vEyebrow">Plan A &middot; Year 1</p>
-    <p class="verdict-line" id="vTotal">$334,147</p>
-    <p class="verdict-sub" id="vSub">Net to you</p>
-  </div>
-
-  <div class="plan-board reveal">
-    <div class="plan-toggle" id="planToggle"></div>
-    <div class="plan-badges" id="planBadges"></div>
+    <p class="verdict-eyebrow" id="vEyebrow">Net to you, Year 1</p>
+    <p class="verdict-line" id="vLine"><span class="lead" id="vLead">$374,031</span><span class="vs">vs.</span><span class="trail" id="vTrail">$325,567</span></p>
+    <p class="verdict-sub" id="vSub">Plan B &middot; Plan A</p>
   </div>
 
   <div class="grid reveal">
@@ -457,43 +373,15 @@ footer{
     <div class="panel">
       <h2>Deal Inputs</h2>
 
-      <div class="section-group" id="secShared">
-        <div class="section-head">Shared assumptions</div>
+      <div class="section-group">
+        <div class="section-head">CS deal terms (both plans)</div>
         <div class="control">
-          <label class="control-label" for="growth">Market growth</label>
-          <div class="input-wrap">
-            <input type="text" inputmode="decimal" id="growth" value="6.0">
-            <span class="input-affix suffix">%</span>
-          </div>
-          <span class="control-hint">Annual growth on whichever book is in play</span>
-        </div>
-        <div class="control">
-          <label class="control-label" for="newbiz">New GDC closed / yr</label>
+          <label class="control-label" for="csTarget">CS net target</label>
           <div class="input-wrap">
             <span class="input-affix">$</span>
-            <input type="text" inputmode="decimal" id="newbiz" value="50,000">
+            <input type="text" inputmode="decimal" id="csTarget" value="200,000">
           </div>
-          <span class="control-hint">New gross revenue added to the book each year</span>
-        </div>
-        <div class="control">
-          <label class="control-label" for="years">Years to project</label>
-          <div class="input-wrap">
-            <input type="text" inputmode="numeric" id="years" value="1">
-            <span class="input-affix suffix">yrs</span>
-          </div>
-          <span class="control-hint">Defaults to Year 1 so the plans compare on immediate impact</span>
-        </div>
-      </div>
-
-      <div class="section-group" id="secCSCore">
-        <div class="section-head">CS partnership economics (all plans)</div>
-        <div class="control">
-          <label class="control-label" for="csContribution">CS contribution</label>
-          <div class="input-wrap">
-            <span class="input-affix">$</span>
-            <input type="text" inputmode="decimal" id="csContribution" value="600,000">
-          </div>
-          <span class="control-hint">GDC CS brings to the joint code</span>
+          <span class="control-hint">What CS wants to net after splitting your book with you</span>
         </div>
         <div class="control">
           <label class="control-label" for="splitPct">Split</label>
@@ -505,22 +393,18 @@ footer{
         </div>
       </div>
 
-      <div class="section-group" id="secRevenue">
-        <div class="section-head">Your revenue joining CS (Plan A &amp; B)</div>
+      <div class="section-group plan-a">
+        <div class="section-head">Plan A &mdash; buy Eric out</div>
         <div class="control">
-          <label class="control-label" for="russellRevenue">Your underlying revenue</label>
+          <label class="control-label" for="yourGdcA">Your GDC to CS</label>
           <div class="input-wrap">
             <span class="input-affix">$</span>
-            <input type="text" inputmode="decimal" id="russellRevenue" value="196,000">
+            <input type="text" inputmode="decimal" id="yourGdcA" value="175,567">
           </div>
-          <span class="control-hint">Includes webinars &mdash; pending 90% grid confirmation, could run closer to $218K if this is post-grid</span>
+          <span class="control-hint">CZI + 15L + full former-joint client revenue + Kelly share. Pending 90% grid confirmation.</span>
         </div>
-      </div>
-
-      <div class="section-group" id="secA">
-        <div class="section-head">If Eric is bought out (Plan A)</div>
         <div class="control">
-          <label class="control-label" for="clawbackPerYr">Eric clawback</label>
+          <label class="control-label" for="clawbackPerYr">Clawback</label>
           <div class="input-wrap">
             <span class="input-affix">$</span>
             <input type="text" inputmode="decimal" id="clawbackPerYr" value="50,000">
@@ -533,60 +417,27 @@ footer{
             <input type="text" inputmode="numeric" id="clawbackYears" value="2">
             <span class="input-affix suffix">yrs</span>
           </div>
-        </div>
-        <div class="control">
-          <label class="control-label" for="buyoutPerYr">Eric webinar buyout</label>
-          <div class="input-wrap">
-            <span class="input-affix">$</span>
-            <input type="text" inputmode="decimal" id="buyoutPerYr" value="13,853">
-            <span class="input-affix suffix">/yr</span>
-          </div>
-        </div>
-        <div class="control">
-          <label class="control-label" for="buyoutYears">Buyout duration</label>
-          <div class="input-wrap">
-            <input type="text" inputmode="numeric" id="buyoutYears" value="5">
-            <span class="input-affix suffix">yrs</span>
-          </div>
+          <span class="control-hint">Paid separately by you. In Plan B this same total is netted from Eric's buyout instead.</span>
         </div>
       </div>
 
-      <div class="section-group" id="secB">
-        <div class="section-head">If webinars continue (Plan B)</div>
+      <div class="section-group plan-b">
+        <div class="section-head">Plan B &mdash; Eric buys me out</div>
         <div class="control">
-          <label class="control-label" for="overridePct">Eric override</label>
-          <div class="input-wrap">
-            <input type="text" inputmode="decimal" id="overridePct" value="5.0">
-            <span class="input-affix suffix">%</span>
-          </div>
-          <span class="control-hint">Not yet a firm number &mdash; placeholder for Eric's ongoing take</span>
-        </div>
-      </div>
-
-      <div class="section-group" id="secC">
-        <div class="section-head">If Eric buys your webinar share (Plan C)</div>
-        <div class="control">
-          <label class="control-label" for="soloBookRevenue">Your revenue joining CS (CZI + 15L)</label>
+          <label class="control-label" for="yourGdcB">Your GDC to CS</label>
           <div class="input-wrap">
             <span class="input-affix">$</span>
-            <input type="text" inputmode="decimal" id="soloBookRevenue" value="71,703">
+            <input type="text" inputmode="decimal" id="yourGdcB" value="91,703">
           </div>
-          <span class="control-hint">Ex-webinars &mdash; still goes into the same CS split as Plan A &amp; B</span>
+          <span class="control-hint">CZI + 15L + Kelly share only &mdash; the joint client revenue goes to Eric instead</span>
         </div>
         <div class="control">
-          <label class="control-label" for="kelly401k">Kelly 401(k) share</label>
+          <label class="control-label" for="ericBasis">Your client-interest revenue</label>
           <div class="input-wrap">
             <span class="input-affix">$</span>
-            <input type="text" inputmode="decimal" id="kelly401k" value="20,000">
+            <input type="text" inputmode="decimal" id="ericBasis" value="60,776">
           </div>
-        </div>
-        <div class="control">
-          <label class="control-label" for="russellWebinarRevenue">Your webinar revenue</label>
-          <div class="input-wrap">
-            <span class="input-affix">$</span>
-            <input type="text" inputmode="decimal" id="russellWebinarRevenue" value="60,776">
-          </div>
-          <span class="control-hint">Basis for the buyout price Eric pays, paid to you directly</span>
+          <span class="control-hint">Basis for what Eric pays you</span>
         </div>
         <div class="control">
           <label class="control-label" for="ericMultiple">Eric's buyout multiple</label>
@@ -594,6 +445,33 @@ footer{
             <input type="text" inputmode="decimal" id="ericMultiple" value="3.0">
             <span class="input-affix suffix">&times;</span>
           </div>
+          <span class="control-hint">Paid to you as a lump sum in Year 1, net of the clawback</span>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-head">Projection (optional)</div>
+        <div class="control">
+          <label class="control-label" for="growth">Market growth</label>
+          <div class="input-wrap">
+            <input type="text" inputmode="decimal" id="growth" value="6.0">
+            <span class="input-affix suffix">%</span>
+          </div>
+        </div>
+        <div class="control">
+          <label class="control-label" for="newbiz">New GDC closed / yr</label>
+          <div class="input-wrap">
+            <span class="input-affix">$</span>
+            <input type="text" inputmode="decimal" id="newbiz" value="50,000">
+          </div>
+        </div>
+        <div class="control">
+          <label class="control-label" for="years">Years to project</label>
+          <div class="input-wrap">
+            <input type="text" inputmode="numeric" id="years" value="1">
+            <span class="input-affix suffix">yrs</span>
+          </div>
+          <span class="control-hint">Defaults to Year 1</span>
         </div>
       </div>
 
@@ -602,23 +480,30 @@ footer{
 
     <div class="right-col">
 
-      <div class="card">
-        <div class="card-head"><span class="dot"></span><span class="card-title" id="cardTitle">Plan A &middot; Year 1</span></div>
-        <p class="card-total" id="cardTotal">$334,147</p>
-        <div id="cardLines"></div>
+      <div class="cards">
+        <div class="card plan-a">
+          <div class="card-head"><span class="dot"></span><span class="card-title">Plan A</span></div>
+          <p class="card-tagline">You buy Eric out</p>
+          <div id="cardLinesA"></div>
+        </div>
+        <div class="card plan-b">
+          <div class="card-head"><span class="dot"></span><span class="card-title">Plan B</span></div>
+          <p class="card-tagline">Eric buys you out</p>
+          <div id="cardLinesB"></div>
+        </div>
       </div>
 
       <div class="table-card">
-        <div class="chart-title" style="margin-bottom:14px;">Year-by-Year Detail</div>
+        <div class="table-card-title">Year-by-Year Detail</div>
         <div class="table-scroll">
           <table>
             <thead>
-              <tr id="theadRow">
+              <tr>
                 <th>Year</th>
-                <th>Gross</th>
-                <th id="thDeduction">Deduction</th>
-                <th>Net</th>
-                <th>Cumulative</th>
+                <th>Plan A net</th>
+                <th>Plan A cumulative</th>
+                <th>Plan B net</th>
+                <th>Plan B cumulative</th>
               </tr>
             </thead>
             <tbody id="tbody"></tbody>
@@ -629,34 +514,16 @@ footer{
     </div>
   </div>
 
-  <div class="compare-strip reveal" id="compareStrip"></div>
-
-  <footer class="reveal">Illustrative model &middot; deal points from the meso deal board &middot; not a guarantee of future performance</footer>
+  <footer class="reveal">Illustrative model &middot; not a guarantee of future performance</footer>
 </div>
 
 <script>
-const PLANS = [
-  { id:'A', label:'Plan A', tagline:'Move to CS, buy Eric out of webinars',
-    webinars:'No', buyout:'Eric', clients:'CS', clawback:'Enforced', override:'Ends' },
-  { id:'B', label:'Plan B', tagline:'Move to CS, keep joint webinars with Eric',
-    webinars:'Yes', buyout:'Eric', clients:'CS', clawback:'Waived', override:'Continues' },
-  { id:'C', label:'Plan C', tagline:'Eric buys your webinar share, rest still joins CS',
-    webinars:'Yes', buyout:'Russell', clients:'CS', clawback:'Waived', override:'Continues' },
-];
-
 const DEFAULTS = {
+  csTarget:'200,000', splitPct:'50',
+  yourGdcA:'175,567', clawbackPerYr:'50,000', clawbackYears:'2',
+  yourGdcB:'91,703', ericBasis:'60,776', ericMultiple:'3.0',
   growth:'6.0', newbiz:'50,000', years:'1',
-  russellRevenue:'196,000', csContribution:'600,000', splitPct:'50',
-  clawbackPerYr:'50,000', clawbackYears:'2', buyoutPerYr:'13,853', buyoutYears:'5',
-  overridePct:'5.0',
-  soloBookRevenue:'71,703', kelly401k:'20,000', russellWebinarRevenue:'60,776', ericMultiple:'3.0',
 };
-
-let selectedPlanId = 'A';
-try {
-  const saved = localStorage.getItem('my-selected-plan');
-  if (saved && PLANS.find(p => p.id === saved)) selectedPlanId = saved;
-} catch (e) {}
 
 const ids = Object.keys(DEFAULTS);
 const els = {};
@@ -681,196 +548,129 @@ function readInputs(){
   return raw;
 }
 
+// CS contribution solved so CS nets exactly `target`, for any split fraction:
+//   split*C - (1-split)*yourGdc = target  =>  C = (target + (1-split)*yourGdc) / split
+function csContribution(yourGdc, target, split){
+  if(split <= 0) return 0;
+  return (target + (1-split)*yourGdc) / split;
+}
+
 function computeSeries(planId, inp){
   const years = Math.max(1, Math.round(inp.years) || 1);
   const growth = inp.growth / 100;
   const split = inp.splitPct / 100;
+  const yourGdc = planId === 'A' ? inp.yourGdcA : inp.yourGdcB;
+  const cs = csContribution(yourGdc, inp.csTarget, split);
+  let book = yourGdc + cs;
+
+  const totalClawback = inp.clawbackPerYr * inp.clawbackYears;
+  const ericGross = inp.ericMultiple * inp.ericBasis;
+  const ericNet = ericGross - totalClawback;
+
   const rows = [];
   let cumNet = 0;
-
-  if(planId === 'C'){
-    // Eric buys your webinar share up front (paid directly, not split); your
-    // remaining book (ex-webinars) still joins the same CS 50/50 code as A & B.
-    let book = inp.soloBookRevenue + inp.csContribution;
-    let kelly = inp.kelly401k;
-    const upfront = inp.ericMultiple * inp.russellWebinarRevenue;
-    for(let t=1;t<=years;t++){
-      const gross = split * book;
-      const eventAmt = t===1 ? upfront : 0;
-      const net = gross + eventAmt + kelly;
-      cumNet += net;
-      rows.push({ year:t, gross, cost:0, net, cumNet });
-      book = book*(1+growth) + inp.newbiz;
-      kelly = kelly*(1+growth);
-    }
-  } else {
-    let book = inp.russellRevenue + inp.csContribution;
-    for(let t=1;t<=years;t++){
-      const gross = split * book;
-      let cost = 0;
-      if(planId === 'A'){
-        if(t <= inp.clawbackYears) cost += inp.clawbackPerYr;
-        if(t <= inp.buyoutYears) cost += inp.buyoutPerYr;
-      } else {
-        cost = (inp.overridePct/100) * gross;
-      }
-      const net = gross - cost;
-      cumNet += net;
-      rows.push({ year:t, gross, cost, net, cumNet });
-      book = book*(1+growth) + inp.newbiz;
-    }
-  }
-  return rows;
-}
-
-function planLines(planId, inp, rows){
-  const years = rows.length;
-  if(planId === 'A'){
-    const grossSum = rows.reduce((s,r)=>s+r.gross,0);
-    const clawbackSum = Math.min(years, inp.clawbackYears) * inp.clawbackPerYr;
-    const buyoutSum = Math.min(years, inp.buyoutYears) * inp.buyoutPerYr;
-    return [
-      { k:'CS partnership income (' + inp.splitPct.toFixed(0) + '%), cumulative', v: grossSum, cls:'' },
-      { k:'Eric clawback', v: -clawbackSum, cls:'neg' },
-      { k:'Eric webinar buyout', v: -buyoutSum, cls:'neg' },
-    ];
-  }
-  if(planId === 'B'){
-    const grossSum = rows.reduce((s,r)=>s+r.gross,0);
-    const costSum = rows.reduce((s,r)=>s+r.cost,0);
-    return [
-      { k:'CS partnership income (' + inp.splitPct.toFixed(0) + '%), cumulative', v: grossSum, cls:'' },
-      { k:'Eric override (' + inp.overridePct.toFixed(1) + '%)', v: -costSum, cls:'neg' },
-    ];
-  }
-  // Plan C
-  const upfront = inp.ericMultiple * inp.russellWebinarRevenue;
-  const grossSum = rows.reduce((s,r)=>s+r.gross,0);
-  let kellySum = 0, kelly = inp.kelly401k;
-  const growth = inp.growth/100;
   for(let t=1;t<=years;t++){
-    kellySum += kelly;
-    kelly = kelly*(1+growth);
+    const gross = split * book;
+    let cost = 0, event = 0;
+    if(planId === 'A'){
+      cost = (t <= inp.clawbackYears) ? inp.clawbackPerYr : 0;
+    } else {
+      event = (t === 1) ? ericNet : 0;
+    }
+    const net = gross - cost + event;
+    cumNet += net;
+    rows.push({ year:t, gross, cost, event, net, cumNet });
+    book = book*(1+growth) + inp.newbiz;
   }
-  return [
-    { k:'CS partnership income (' + inp.splitPct.toFixed(0) + '%), cumulative', v: grossSum, cls:'' },
-    { k:'Eric buys your webinar share (upfront)', v: upfront, cls:'pos' },
-    { k:'Kelly 401(k) share, cumulative', v: kellySum, cls:'' },
-  ];
+  return { yourGdc, cs, jointTotal: yourGdc+cs, split, totalClawback, ericGross, ericNet, rows };
 }
 
-function updateSectionDimming(planId){
-  document.getElementById('secShared').classList.remove('dim');
-  document.getElementById('secCSCore').classList.remove('dim');
-  document.getElementById('secRevenue').classList.toggle('dim', planId === 'C');
-  document.getElementById('secA').classList.toggle('dim', planId !== 'A');
-  document.getElementById('secB').classList.toggle('dim', planId !== 'B');
-  document.getElementById('secC').classList.toggle('dim', planId !== 'C');
+function cardLinesA(inp, r){
+  const years = r.rows.length;
+  const grossSum = r.rows.reduce((s,x)=>s+x.gross,0);
+  const clawbackSum = r.rows.reduce((s,x)=>s+x.cost,0);
+  const total = r.rows.length ? r.rows[r.rows.length-1].cumNet : 0;
+  const yearLabel = years===1 ? 'Year 1' : ('Years 1\u2013'+years);
+  return `
+    <div class="line-item info"><span class="k">Your GDC to CS</span><span class="v">${fmtMoney(r.yourGdc)}</span></div>
+    <div class="line-item info"><span class="k">CS contribution (computed)</span><span class="v">${fmtMoney(r.cs)}</span></div>
+    <div class="line-item info"><span class="k">Joint code total</span><span class="v">${fmtMoney(r.jointTotal)}</span></div>
+    <div class="line-item"><span class="k">Your ${(r.split*100).toFixed(0)}% share, ${yearLabel}</span><span class="v">${fmtMoney(grossSum)}</span></div>
+    <div class="line-item"><span class="k">Clawback</span><span class="v neg">${fmtMoney(-clawbackSum)}</span></div>
+    <div class="line-item total"><span class="k">Net to you, ${yearLabel}</span><span class="v">${fmtMoney(total)}</span></div>
+  `;
 }
 
-function renderPlanToggle(){
-  const el = document.getElementById('planToggle');
-  el.innerHTML = '';
-  PLANS.forEach(plan => {
-    const opt = document.createElement('div');
-    opt.className = 'plan-opt' + (plan.id === selectedPlanId ? ' active' : '');
-    opt.innerHTML = '<div class="plan-opt-name">' + plan.label + '</div><div class="plan-opt-tagline">' + plan.tagline + '</div>';
-    opt.onclick = () => { selectPlan(plan.id); };
-    el.appendChild(opt);
-  });
-}
-
-function renderPlanBadges(){
-  const plan = PLANS.find(p => p.id === selectedPlanId);
-  const el = document.getElementById('planBadges');
-  const items = [
-    ['Webinars', plan.webinars],
-    ['Bought out', plan.buyout],
-    ['Clients to', plan.clients],
-    ['Clawback', plan.clawback],
-    ['Override', plan.override],
-  ];
-  el.innerHTML = items.map(([k,v]) => '<span class="badge">' + k + ': <b>' + v + '</b></span>').join('');
-}
-
-function selectPlan(id){
-  selectedPlanId = id;
-  try { localStorage.setItem('my-selected-plan', id); } catch(e) {}
-  render();
+function cardLinesB(inp, r){
+  const years = r.rows.length;
+  const grossSum = r.rows.reduce((s,x)=>s+x.gross,0);
+  const total = r.rows.length ? r.rows[r.rows.length-1].cumNet : 0;
+  const yearLabel = years===1 ? 'Year 1' : ('Years 1\u2013'+years);
+  return `
+    <div class="line-item info"><span class="k">Your GDC to CS</span><span class="v">${fmtMoney(r.yourGdc)}</span></div>
+    <div class="line-item info"><span class="k">CS contribution (computed)</span><span class="v">${fmtMoney(r.cs)}</span></div>
+    <div class="line-item info"><span class="k">Joint code total</span><span class="v">${fmtMoney(r.jointTotal)}</span></div>
+    <div class="line-item"><span class="k">Your ${(r.split*100).toFixed(0)}% share, ${yearLabel}</span><span class="v">${fmtMoney(grossSum)}</span></div>
+    <div class="line-item"><span class="k">Eric buyout, gross</span><span class="v pos">${fmtMoney(r.ericGross)}</span></div>
+    <div class="line-item"><span class="k">Clawback (netted from buyout)</span><span class="v neg">${fmtMoney(-r.totalClawback)}</span></div>
+    <div class="line-item total"><span class="k">Net to you, ${yearLabel}</span><span class="v">${fmtMoney(total)}</span></div>
+  `;
 }
 
 function render(){
   const inp = readInputs();
-  const rows = computeSeries(selectedPlanId, inp);
-  const total = rows.length ? rows[rows.length-1].cumNet : 0;
-  const years = rows.length;
-  const plan = PLANS.find(p => p.id === selectedPlanId);
+  const rA = computeSeries('A', inp);
+  const rB = computeSeries('B', inp);
+  const totalA = rA.rows.length ? rA.rows[rA.rows.length-1].cumNet : 0;
+  const totalB = rB.rows.length ? rB.rows[rB.rows.length-1].cumNet : 0;
+  const years = Math.max(1, Math.round(inp.years) || 1);
+  const yearLabel = years===1 ? 'Year 1' : ('Years 1\u2013'+years);
 
-  updateSectionDimming(selectedPlanId);
-  renderPlanToggle();
-  renderPlanBadges();
+  document.getElementById('vEyebrow').textContent = 'Net to you, ' + yearLabel;
+  const lead = document.getElementById('vLead');
+  const trail = document.getElementById('vTrail');
+  const sub = document.getElementById('vSub');
+  if(totalB >= totalA){
+    lead.textContent = fmtMoney(totalB);
+    trail.textContent = fmtMoney(totalA);
+    sub.textContent = 'Plan B \u00b7 Plan A';
+  } else {
+    lead.textContent = fmtMoney(totalA);
+    trail.textContent = fmtMoney(totalB);
+    sub.textContent = 'Plan A \u00b7 Plan B';
+  }
 
-  document.getElementById('vEyebrow').textContent = plan.label + ' \u00b7 Year ' + years;
-  document.getElementById('vTotal').textContent = fmtMoney(total);
-  document.getElementById('vSub').textContent = 'Net to you \u2014 ' + plan.tagline;
-
-  document.getElementById('cardTitle').textContent = plan.label + ' \u00b7 Year ' + years;
-  document.getElementById('cardTotal').textContent = fmtMoney(total);
-  const lines = planLines(selectedPlanId, inp, rows);
-  const cardLines = document.getElementById('cardLines');
-  cardLines.innerHTML = lines.map(l =>
-    '<div class="line-item"><span class="k">' + l.k + '</span><span class="v ' + l.cls + '">' + fmtMoney(l.v) + '</span></div>'
-  ).join('') + '<div class="line-item total"><span class="k">Net to you</span><span class="v">' + fmtMoney(total) + '</span></div>';
-
-  document.getElementById('thDeduction').textContent = selectedPlanId === 'C' ? 'Event' : 'Deduction';
+  document.getElementById('cardLinesA').innerHTML = cardLinesA(inp, rA);
+  document.getElementById('cardLinesB').innerHTML = cardLinesB(inp, rB);
 
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
-  rows.forEach(row => {
+  for(let i=0;i<rA.rows.length;i++){
+    const a = rA.rows[i], b = rB.rows[i];
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>Year ${row.year}</td>
-      <td>${fmtMoney(row.gross)}</td>
-      <td>${row.cost ? '-' + fmtMoney(row.cost) : (row.year===1 && selectedPlanId==='C' ? fmtMoney(inp.ericMultiple*inp.russellWebinarRevenue) : '\u2014')}</td>
-      <td>${fmtMoney(row.net)}</td>
-      <td class="cum">${fmtMoney(row.cumNet)}</td>
+      <td>Year ${a.year}</td>
+      <td class="a">${fmtMoney(a.net)}</td>
+      <td class="a">${fmtMoney(a.cumNet)}</td>
+      <td class="b">${fmtMoney(b.net)}</td>
+      <td class="b">${fmtMoney(b.cumNet)}</td>
     `;
     tbody.appendChild(tr);
-  });
-
-  renderCompareStrip(inp);
-}
-
-function renderCompareStrip(inp){
-  const el = document.getElementById('compareStrip');
-  el.innerHTML = '';
-  PLANS.forEach(plan => {
-    const rows = computeSeries(plan.id, inp);
-    const total = rows.length ? rows[rows.length-1].cumNet : 0;
-    const div = document.createElement('div');
-    div.className = 'compare-item' + (plan.id === selectedPlanId ? ' active' : '');
-    div.innerHTML = '<div class="compare-item-label">' + plan.label + '</div><div class="compare-item-val">' + fmtMoney(total) + '</div>';
-    div.onclick = () => selectPlan(plan.id);
-    el.appendChild(div);
-  });
+  }
 }
 
 const fieldFormatters = {
+  csTarget: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
+  splitPct: v => String(Math.max(0, Math.min(100, Math.round(v)))),
+  yourGdcA: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
+  clawbackPerYr: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
+  clawbackYears: v => String(Math.max(0, Math.round(v) || 0)),
+  yourGdcB: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
+  ericBasis: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
+  ericMultiple: v => Math.max(0, v).toFixed(1),
   growth: v => v.toFixed(1),
   newbiz: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
   years: v => String(Math.max(1, Math.round(v) || 1)),
-  russellRevenue: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
-  csContribution: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
-  splitPct: v => String(Math.max(0, Math.min(100, Math.round(v)))),
-  clawbackPerYr: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
-  clawbackYears: v => String(Math.max(0, Math.round(v) || 0)),
-  buyoutPerYr: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
-  buyoutYears: v => String(Math.max(0, Math.round(v) || 0)),
-  overridePct: v => v.toFixed(1),
-  soloBookRevenue: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
-  kelly401k: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
-  russellWebinarRevenue: v => Math.max(0, Math.round(v)).toLocaleString('en-US'),
-  ericMultiple: v => Math.max(0, v).toFixed(1),
 };
 
 ids.forEach(id => {
@@ -885,8 +685,6 @@ ids.forEach(id => {
 
 document.getElementById('resetBtn').addEventListener('click', () => {
   ids.forEach(id => { els[id].value = DEFAULTS[id]; });
-  selectedPlanId = 'A';
-  try { localStorage.setItem('my-selected-plan', 'A'); } catch(e) {}
   render();
 });
 
